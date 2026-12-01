@@ -29,6 +29,7 @@ import java.util.List;
 
 import org.blockartistry.mod.DynSurround.ModOptions;
 
+import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
@@ -48,13 +49,19 @@ public final class GuiHUDHandler {
 
 	private static final List<IGuiOverlay> overlays = new ArrayList<>();
 
+	static boolean dashboardLoaded;
+
 	public static void register(final IGuiOverlay overlay) {
 		overlays.add(overlay);
 	}
 
 	public static void initialize() {
-		if (ModOptions.potionHudEnabled)
+		dashboardLoaded = Loader.isModLoaded("dashboard");
+		if (ModOptions.potionHudEnabled) {
 			register(new PotionHUD());
+			if (dashboardLoaded)
+				DashboardHud.register();
+		}
 
 		MinecraftForge.EVENT_BUS.register(new GuiHUDHandler());
 	}

@@ -37,7 +37,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
@@ -51,12 +50,47 @@ public class PotionHUD extends Gui implements IGuiOverlay {
 
 	private static final ResourceLocation TEXTURE = new ResourceLocation("textures/gui/container/inventory.png");
 
+	static final int MARGIN = 2;
+	static final int BOX_WIDTH = 140;
+	static final int BOX_VISIBLE_WIDTH = 120;
+	static final int BOX_HEIGHT = 32;
+
 	@Override
 	public void doRender(final RenderGameOverlayEvent event) {
 
 		if (event.isCancelable() || event.type != ElementType.EXPERIENCE) {
 			return;
 		}
+
+		final Collection<PotionEffect> effects = Minecraft.getMinecraft().thePlayer.getActivePotionEffects();
+		if (!GuiHUDHandler.dashboardLoaded) {
+			drawEffects(effects);
+			return;
+		}
+		// Asked only while there is something to draw, so the editor shows the preview otherwise
+		if (effects.isEmpty() || !DashboardHud.beginRender(event.resolution))
+			return;
+		try {
+			drawEffects(effects);
+		} finally {
+			DashboardHud.endRender();
+		}
+	}
+
+	// Vertical spacing collapses as more effects stack up; the horizontal
+	// layout instead advances by a fixed element width. Only one of the two
+	// steps is non-zero, so the same loop drives either direction.
+	static int getRowStep(final int count) {
+		if (ModOptions.potionHudHorizontal)
+			return 0;
+		return count > 7 ? 198 / (count - 1) : 33;
+	}
+
+	static int getColumnStep() {
+		return ModOptions.potionHudHorizontal ? BOX_VISIBLE_WIDTH : 0;
+	}
+
+	void drawEffects(final Collection<PotionEffect> collection) {
 
 		final int TEXT_POTION_NAME = (int) (255 * ModOptions.potionHudTransparency) << 24 | 0xFFFFFF;
 		final int TEXT_DURATION = (int) (255 * ModOptions.potionHudTransparency) << 24 | 0x7F7F7F;
@@ -67,12 +101,9 @@ public class PotionHUD extends Gui implements IGuiOverlay {
 
 		final Minecraft mc = Minecraft.getMinecraft();
 		final FontRenderer font = mc.fontRenderer;
-		final EntityPlayer player = Minecraft.getMinecraft().thePlayer;
 
-		int guiLeft = 2;
-		int guiTop = 2;
-
-		final Collection<PotionEffect> collection = player.getActivePotionEffects();
+		int guiLeft = MARGIN;
+		int guiTop = MARGIN;
 
 		if (!collection.isEmpty()) {
 
@@ -81,18 +112,9 @@ public class PotionHUD extends Gui implements IGuiOverlay {
 			GL11.glDisable(GL11.GL_LIGHTING);
 			GL11.glTranslatef(GUILEFT, GUITOP, 0.0F);
 			GL11.glScalef(SCALE, SCALE, SCALE);
-			final boolean horizontal = ModOptions.potionHudHorizontal;
 
-			// Vertical spacing collapses as more effects stack up; the horizontal
-			// layout instead advances by a fixed element width. Only one of the two
-			// steps is non-zero, so the same loop drives either direction.
-			int verticalStep = 33;
-			if (!horizontal && collection.size() > 7) {
-				verticalStep = 198 / (collection.size() - 1);
-			}
-
-			final int rowStep = horizontal ? 0 : verticalStep;
-			final int colStep = horizontal ? 120 : 0;
+			final int rowStep = getRowStep(collection.size());
+			final int colStep = getColumnStep();
 
 			for (final Iterator<PotionEffect> iterator = collection.iterator(); iterator.hasNext(); guiTop += rowStep, guiLeft += colStep) {
 				final PotionEffect potioneffect = iterator.next();
@@ -108,7 +130,7 @@ public class PotionHUD extends Gui implements IGuiOverlay {
 
 				GL11.glColor4f(1.0F, 1.0F, 1.0F, ModOptions.potionHudTransparency);
 				mc.getTextureManager().bindTexture(TEXTURE);
-				drawTexturedModalRect(guiLeft, guiTop, 0, 166, 140, 32);
+				drawTexturedModalRect(guiLeft, guiTop, 0, 166, BOX_WIDTH, BOX_HEIGHT);
 
 				if (potion.hasStatusIcon()) {
 					final int l = potion.getStatusIconIndex();

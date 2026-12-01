@@ -70,7 +70,7 @@ public final class DashboardHud {
 		final float scale = ModOptions.potionHudScale;
 		final float left = ModOptions.potionHudLeftOffset + PotionHUD.MARGIN * scale;
 		final float top = ModOptions.potionHudTopOffset + PotionHUD.MARGIN * scale;
-		final float width = (PotionHUD.BOX_WIDTH + (count - 1) * PotionHUD.getColumnStep()) * scale;
+		final float width = (PotionHUD.BOX_VISIBLE_WIDTH + (count - 1) * PotionHUD.getColumnStep()) * scale;
 		final float height = (PotionHUD.BOX_HEIGHT + (count - 1) * PotionHUD.getRowStep(count)) * scale;
 		final int x = MathHelper.floor_float(left);
 		final int y = MathHelper.floor_float(top);

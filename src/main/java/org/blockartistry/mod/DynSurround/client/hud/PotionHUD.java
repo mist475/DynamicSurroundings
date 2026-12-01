@@ -52,6 +52,7 @@ public class PotionHUD extends Gui implements IGuiOverlay {
 
 	static final int MARGIN = 2;
 	static final int BOX_WIDTH = 140;
+	static final int BOX_VISIBLE_WIDTH = 120;
 	static final int BOX_HEIGHT = 32;
 
 	@Override
@@ -86,7 +87,7 @@ public class PotionHUD extends Gui implements IGuiOverlay {
 	}
 
 	static int getColumnStep() {
-		return ModOptions.potionHudHorizontal ? 120 : 0;
+		return ModOptions.potionHudHorizontal ? BOX_VISIBLE_WIDTH : 0;
 	}
 
 	void drawEffects(final Collection<PotionEffect> collection) {

@@ -1,3 +1,7 @@
+### DynamicSurroundings-1.7.10-1.0.10.0
+**What's New**
+* Compatibility with Dashboard. By https://github.com/Ranzuu
+
 ### DynamicSurroundings-1.7.10-1.0.9.0
 **What's New**
 * Compatibility with Seasonal Horizons. By https://github.com/DarkShadow44

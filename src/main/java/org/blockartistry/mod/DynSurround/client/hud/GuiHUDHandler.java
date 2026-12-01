@@ -49,14 +49,17 @@ public final class GuiHUDHandler {
 
 	private static final List<IGuiOverlay> overlays = new ArrayList<>();
 
+	static boolean dashboardLoaded;
+
 	public static void register(final IGuiOverlay overlay) {
 		overlays.add(overlay);
 	}
 
 	public static void initialize() {
+		dashboardLoaded = Loader.isModLoaded("dashboard");
 		if (ModOptions.potionHudEnabled) {
 			register(new PotionHUD());
-			if (Loader.isModLoaded("dashboard"))
+			if (dashboardLoaded)
 				DashboardHud.register();
 		}
 

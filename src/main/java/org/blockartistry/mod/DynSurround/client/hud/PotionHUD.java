@@ -61,7 +61,19 @@ public class PotionHUD extends Gui implements IGuiOverlay {
 			return;
 		}
 
-		drawEffects(Minecraft.getMinecraft().thePlayer.getActivePotionEffects());
+		final Collection<PotionEffect> effects = Minecraft.getMinecraft().thePlayer.getActivePotionEffects();
+		if (!GuiHUDHandler.dashboardLoaded) {
+			drawEffects(effects);
+			return;
+		}
+		// Asked only while there is something to draw, so the editor shows the preview otherwise
+		if (effects.isEmpty() || !DashboardHud.beginRender(event.resolution))
+			return;
+		try {
+			drawEffects(effects);
+		} finally {
+			DashboardHud.endRender();
+		}
 	}
 
 	// Vertical spacing collapses as more effects stack up; the horizontal

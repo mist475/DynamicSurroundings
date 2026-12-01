@@ -13,6 +13,7 @@ import com.gtnewhorizons.dashboard.api.HudRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
@@ -41,6 +42,15 @@ public final class DashboardHud {
 		POTION_HUD.setPreview((screenWidth, screenHeight) -> HudRegistry.render(POTION_HUD,
 				() -> PREVIEW.drawEffects(getShownEffects())));
 		HudRegistry.register(POTION_HUD);
+	}
+
+	/** False means the player hid it, so skip drawing it and do not call {@link #endRender()}. */
+	static boolean beginRender(final ScaledResolution resolution) {
+		return HudRegistry.beginRender(POTION_HUD, resolution);
+	}
+
+	static void endRender() {
+		HudRegistry.endRender();
 	}
 
 	/**
